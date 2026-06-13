@@ -1,0 +1,388 @@
+	<style>
+	  body, #chatToggleBtn, .chat-box {
+		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+		color: #424242 !important;
+	  }
+
+	  /* Animations */
+	  @keyframes fadeSlideUp {
+		from { opacity: 0; transform: translateY(20px); }
+		to   { opacity: 1; transform: translateY(0); }
+	  }
+
+	  @keyframes scaleFadeIn {
+		from { transform: scale(0.5); opacity: 0; }
+		to   { transform: scale(1); opacity: 1; }
+	  }
+
+	  /* Chat bubble button */
+	  #chatToggleBtn {
+		position: fixed;
+		bottom: 20px;
+		right: 20px;
+		width: 50px;
+		height: 50px;
+		background: transparent;
+		border: none;
+		cursor: pointer;
+		z-index: 10000;
+		display: none;
+		justify-content: center;
+		align-items: center;
+		animation: scaleFadeIn 0.4s ease-in-out forwards;
+		padding: 0;
+	  }
+	  #chatToggleBtn img {
+		width: 50px;
+		height: 50px;
+		object-fit: contain;
+	  }
+
+	  /* Chat box container */
+	  .chat-box {
+		width: 280px;
+		font-size: 14px;
+		position: fixed;
+		bottom: 80px;
+		right: 20px;
+		background: white;
+		border: 1px solid #808080;
+		padding: 14px;
+		box-shadow: none;
+		z-index: 9999;
+		display: none;
+		opacity: 0;
+		transform: translateY(20px);
+		transition: all 0.3s ease;
+		color: #424242;
+	  }
+
+	  .chat-box.active {
+		display: block;
+		animation: fadeSlideUp 0.3s ease forwards;
+	  }
+
+	  /* Header with heading left, close button right */
+	  .chat-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 16px;
+		padding-left: 2px;
+	  }
+
+	  .chat-box h4 {
+		margin: 0;
+		font-size: 14px;
+		text-decoration: underline;
+		color: #424242;
+		font-weight: 590;
+		text-transform: none;
+	  }
+
+	  #chatCloseBtn {
+		font-size: 22px;
+		font-weight: 100;
+		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+		color: #666;
+		cursor: pointer;
+		user-select: none;
+		letter-spacing: -1px;
+		transform: scaleX(0.7);
+	  }
+
+	  #chatCloseBtn:hover {
+		color: black;
+	  }
+
+	  /* Option lines */
+	  .chat-box .option {
+		margin: 1px 0;
+		line-height: 1.1;
+		cursor: default;
+		pointer-events: none;
+	  }
+
+	  /* Input + mic container */
+	  .input-mic-container {
+		margin-top: 10px;
+		position: relative;
+		width: 100%;
+	  }
+
+	  .input-mic-container input[type="text"] {
+		width: 100%;
+		height: 32px;
+		padding: 6px 40px 6px 7px;
+		font-size: 13px;
+		border: 1px solid #808080;
+		box-sizing: border-box;
+		line-height: 20px;
+		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+		color: #424242;
+	  }
+
+	  .mic-btn {
+		position: absolute;
+		top: 50%;
+		right: 2px;
+		transform: translateY(-50%);
+		width: 28px;
+		height: 28px;
+		cursor: pointer;
+		fill: #666;
+		border: none;
+		background: transparent;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		padding: 0;
+	  }
+
+	  .mic-btn:hover {
+		fill: #333;
+	  }
+
+	  .mic-btn svg {
+		width: 16px;
+		height: 16px;
+	  }
+
+	  .chat-box .response {
+		margin-top: 10px;
+		font-size: 13px;
+		color: #424242;
+	  }
+	</style>
+
+	<div id="chatToggleBtn" title="Open chat">
+	  <!-- 🔄 swapped src to your new URL -->		
+	  <img src="https://i.postimg.cc/F7PP3j96/8f7364c0.png" alt="Chat Icon" />
+	</div>
+
+	<!-- Chat Box -->
+	<div class="chat-box" id="galleryAssistant">
+	  <div class="chat-header">
+		<h4 id="galleryHeader">What are you interested in?</h4>
+		<div id="chatCloseBtn" title="Close chat">×</div>
+	  </div>
+
+	  <!-- Options -->
+	  <div id="optionsContainer">
+		<!-- populated dynamically -->
+	  </div>
+
+	  <br><br>
+
+	  <div class="input-mic-container">
+		<input
+		  type="text"
+		  id="galleryUserInput"
+		  placeholder=""
+		  onkeypress="if(event.key==='Enter'){askGalleryBot(this.value);}"
+		/>
+		<span class="mic-btn" onclick="startVoiceInput()" title="Speak your question">
+		  <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-mic" viewBox="0 0 16 16">
+			<path d="M3.5 6.5A.5.5 0 0 1 4 7v1a4 4 0 0 0 8 0V7a.5.5 0 0 1 1 0v1a5 5 0 0 1-4.5 4.975V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 .5-.5"/>
+			<path d="M10 8a2 2 0 1 1-4 0V3a2 2 0 1 1 4 0zM8 0a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V3a3 3 0 0 0-3-3"/>
+		  </svg>
+		</span>
+	  </div>
+
+	  <div class="response" id="galleryResponse"></div>
+	</div>
+
+	<script>
+	  const OPENAI_REDACTED_SECRET_ASSIGNMENT =REDACTED_SECRET
+
+	  // Default placeholders
+	  const placeholderMap = {
+		en: "Type or speak your question",
+		de: "Frage eingeben oder sprechen",
+		fr: "Tapez ou dites votre question",
+		ru: "Введите или скажите вопрос",
+		ja: "質問を入力または話す",
+		zh: "请输入您的问题或语音提问"
+	  };
+	  const placeholderNoSpeak = {
+		en: "Type your question",
+		de: "Bitte geben Sie hier Ihre Frage ein",
+		fr: "Veuillez saisir votre question ici",
+		ru: "Пожалуйста, введите ваш вопрос здесь",
+		ja: "こちらにご質問を入力してください",
+		zh: "请输入您的问题"
+	  };
+
+	  const localeMap = {
+		en: {
+		  header: "What are you interested in?",
+		  options: [
+			"1. Authenticity + Certificates",
+			"2. Worldwide Shipping",
+			"3. Purchasing + Payment",
+			"4. History + Origin",
+			"5. Restoration + Care",
+			"6. P! + Global Partners"
+		  ]
+		},
+		de: {
+		  header: "Wofür interessieren Sie sich?",
+		  options: [
+			"1. Authentizität + Zertifikate",
+			"2. Weltweiter Versand",
+			"3. Kauf + Zahlung",
+			"4. Geschichte + Herkunft",
+			"5. Restaurierung + Pflege",
+			"6. P! + globale Partner"
+		  ]
+		},
+		fr: {
+		  header: "Qu'est-ce qui vous intéresse ?",
+		  options: [
+			"1. Authenticité + certificats",
+			"2. Expédition mondiale",
+			"3. Achat + paiement",
+			"4. Histoire + origine",
+			"5. Restauration + entretien",
+			"6. P! + partenaires mondiaux"
+		  ]
+		},
+		ru: {
+		  header: "Что вас интересует?",
+		  options: [
+			"1. Подлинность + Сертификаты",
+			"2. Доставка по всему миру",
+			"3. Покупка + Оплата",
+			"4. История + Происхождение",
+			"5. Реставрация + Уход",
+			"6. P! + Глобальные партнёры"
+		  ]
+		},
+		ja: {
+		  header: "何に興味がありますか？",
+		  options: [
+			"1. 本物性 + 証明書",
+			"2. 世界配送",
+			"3. 購入 + 支払い",
+			"4. 歴史 + 起源",
+			"5. 修復 + お手入れ",
+			"6. P! + グローバルパートナー"
+		  ]
+		},
+		zh: {
+		  header: "您感兴趣的是什么？",
+		  options: [
+			"1.	真实性 + 证书",
+			"2.	发货至中国",
+			"3.	购买 + 支付",
+			"4.	历史 + 起源",
+			"5.	修复 + 保养",
+			"6.	P! + 全球合作伙伴"
+		  ]
+		}
+	  };
+
+	  const pageLang = document.documentElement.lang || "en";
+	  const locale = localeMap[pageLang] || localeMap.en;
+
+	  // Apply header and options
+	  document.getElementById("galleryHeader").innerText = locale.header;
+	  const optionsContainer = document.getElementById("optionsContainer");
+	  locale.options.forEach(text => {
+		const div = document.createElement("div");
+		div.className = "option";
+		div.innerText = text;
+		optionsContainer.appendChild(div);
+	  });
+
+	  // Check speech support
+	  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+	  const micBtn = document.querySelector('.mic-btn');
+	  const userInput = document.getElementById("galleryUserInput");
+
+	  // Set placeholder based on support
+	  const placeholderText = SpeechRecognition
+		? (placeholderMap[pageLang] || placeholderMap.en)
+		: (placeholderNoSpeak[pageLang] || placeholderNoSpeak.en);
+	  userInput.setAttribute("placeholder", placeholderText);
+
+	  // Hide mic if unsupported
+	  if (!SpeechRecognition && micBtn) {
+		micBtn.style.display = 'none';
+	  }
+
+	  // Show chat bubble after 4s
+	  setTimeout(() => {
+		document.getElementById('chatToggleBtn').style.display = 'flex';
+	  }, 4000);
+
+	  // Toggle handlers
+	  document.getElementById('chatToggleBtn').addEventListener('click', () => {
+		const chatBox = document.getElementById('galleryAssistant');
+		if (chatBox.classList.contains("active")) {
+		  chatBox.classList.remove("active");
+		  setTimeout(() => chatBox.style.display = "none", 300);
+		} else {
+		  chatBox.style.display = "block";
+		  chatBox.classList.add("active");
+		}
+	  });
+	  document.getElementById('chatCloseBtn').addEventListener('click', () => {
+		const chatBox = document.getElementById('galleryAssistant');
+		chatBox.classList.remove("active");
+		setTimeout(() => chatBox.style.display = "none", 300);
+	  });
+
+	  async function askGalleryBot(userMessage) {
+		if (!userMessage.trim()) return;
+		document.getElementById("galleryResponse").innerText = "Thinking...";
+
+		const systemPrompt = `You are a multilingual AI assistant for a high-end design gallery (https://www.jeanneret-chandigarh.com/).
+	Only use information that could be found on this website or the PDF at this link:
+	https://drive.google.com/uc?export=download&id=1fbqmT8D3LallZQeZjrVIN1KH4Oe9wRpO
+	Do not invent or assume anything beyond the gallery’s own materials.
+	Always respond in the same language as the page's language code: ${pageLang}.
+	Keep tone professional and clear. No emojis or jokes. Response max 100 words.`;
+
+		const response = await fetch("https://api.openai.com/v1/chat/completions", {
+		  method: "POST",
+		  headers: {
+			"Content-Type": "application/json",
+			Authorization: `Bearer ${OPENAI_API_KEY}`
+		  },
+		  body: JSON.stringify({
+			model: "gpt-4o-mini",
+			messages: [
+			  { role: "system", content: systemPrompt },
+			  { role: "user", content: userMessage }
+			],
+			max_tokens: 1000,
+			temperature: 0.1
+		  })
+		});
+		const data = await response.json();
+		document.getElementById("galleryResponse").innerText = data.choices[0].message.content;
+	  }
+
+	  // Voice input
+	  function startVoiceInput() {
+		if (!SpeechRecognition) {
+		  alert("Speech recognition is not supported in your browser. Please use Chrome, Firefox, or Safari.");
+		  return;
+		}
+		const recognition = new SpeechRecognition();
+		recognition.lang = document.documentElement.lang || 'en-US';
+		recognition.interimResults = false;
+		recognition.maxAlternatives = 1;
+		recognition.start();
+		recognition.onresult = (event) => {
+		  const transcript = event.results[0][0].transcript;
+		  userInput.value = transcript;
+		  askGalleryBot(transcript);
+		};
+		recognition.onerror = (event) => {
+		  console.error("Speech recognition error", event);
+		  alert("Voice input error: " + event.error);
+		};
+	  }
+	</script>

@@ -1,0 +1,218 @@
+<style>
+  /* Chat bubble button */
+  #chatToggleBtn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: white;
+    border: 2px solid black;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10000;
+    display: none; /* 👈 Initially hidden */
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  #chatToggleBtn svg {
+    width: 28px;
+    height: 28px;
+    fill: white;
+    stroke: black;
+    stroke-width: 1.5;
+  }
+
+  /* Chat box container */
+  .chat-box {
+  width: 270px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  background: white;
+  border: 1px solid #1a1a1a;  /* Dark grey frame */
+  border-radius: 6px;
+  padding: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  z-index: 9999;
+  display: none;}
+
+  .chat-box h4 {
+    margin: 0 0 10px;
+    font-weight: normal;
+  }
+  .chat-box .option {
+    margin: 3px 0;
+    cursor: pointer;
+  }
+  .chat-box .option:hover {
+    text-decoration: underline;
+  }
+  .chat-box input[type="text"] {
+    width: calc(100% - 30px);
+    padding: 7px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  .mic-btn {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin-left: 4px;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .mic-btn svg {
+    width: 100%;
+    height: 100%;
+    fill: #666;
+  }
+  .chat-box .response {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #333;
+  }
+
+  #chatCloseBtn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-weight: bold;
+    font-size: 18px;
+    color: #666;
+    cursor: pointer;
+    user-select: none;
+  }
+  #chatCloseBtn:hover {
+    color: black;
+  }
+</style>
+
+<!-- Chat Bubble Button -->
+<div id="chatToggleBtn" title="Open chat">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 3h20v14H6l-4 4V3z"/>
+  </svg>
+</div>
+
+<!-- Chat Box -->
+<div class="chat-box" id="galleryAssistant">
+  <div id="chatCloseBtn" title="Close chat">×</div>
+  <h4>What are you interested in?</h4>
+  <div class="option" onclick="askGalleryBot('Authenticity + Certificates')">1. Authenticity + Certificates</div>
+  <div class="option" onclick="askGalleryBot('Worldwide Shipping')">2. Worldwide Shipping</div>
+  <div class="option" onclick="askGalleryBot('Purchasing + Payment')">3. Purchasing + Payment</div>
+  <div class="option" onclick="askGalleryBot('History + Origin')">4. History + Origin</div>
+  <div class="option" onclick="askGalleryBot('Restoration + Care')">5. Restoration + Care</div>
+  <div class="option" onclick="askGalleryBot('P! + Global Partners')">6. P! + Global Partners</div>
+
+  <div style="margin-top: 10px;">
+    <input type="text" id="galleryUserInput" placeholder="Type your question" onkeypress="if(event.key==='Enter'){askGalleryBot(this.value);}">
+    <span class="mic-btn" onclick="startVoiceInput()" title="Speak your question">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 0014 0h-2zm-5 9a7.002 7.002 0 01-6.93-6H5a9 9 0 0014 0h-1.07A7.002 7.002 0 0112 20z"/>
+      </svg>
+    </span>
+  </div>
+
+  <div class="response" id="galleryResponse"></div>
+</div>
+
+<script>
+  const OPENAI_REDACTED_SECRET_ASSIGNMENT =REDACTED_SECRET
+
+  const chatToggleBtn = document.getElementById('chatToggleBtn');
+  const chatBox = document.getElementById('galleryAssistant');
+  const chatCloseBtn = document.getElementById('chatCloseBtn');
+
+  // Show chat button on scroll
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 150) { // 👈 Show after scrolling ~1-2 times
+      chatToggleBtn.style.display = 'flex';
+    }
+  });
+
+  // Toggle chat visibility
+  chatToggleBtn.addEventListener('click', () => {
+    if (chatBox.style.display === 'none' || chatBox.style.display === '') {
+      chatBox.style.display = 'block';
+      chatToggleBtn.title = "Close chat";
+    } else {
+      chatBox.style.display = 'none';
+      chatToggleBtn.title = "Open chat";
+    }
+  });
+
+  chatCloseBtn.addEventListener('click', () => {
+    chatBox.style.display = 'none';
+    chatToggleBtn.title = "Open chat";
+  });
+
+  async function askGalleryBot(userMessage) {
+    if (!userMessage.trim()) return;
+    document.getElementById("galleryResponse").innerText = "Thinking...";
+
+    const systemPrompt = `
+You are a multilingual AI assistant for a high-end design gallery (https://www.jeanneret-chandigarh.com/). 
+Only use information that could be found on this website. 
+Do not invent or assume anything beyond the gallery’s own materials.
+Always respond in the same language the user spoke in. 
+Respond with a calm, professional tone suitable for an art/design space. 
+Avoid humor, emojis, or casual language.
+Answer the question within 100 words make it short and to the point
+Please use the content of the PDF at the following link as the base knowledge for this conversation:
+
+https://drive.google.com/uc?export=download&id=1fbqmT8D3LallZQeZjrVIN1KH4Oe9wRpO
+
+Once you have processed the PDF, I will ask questions based on its content. Please do not use external knowledge unless I request it. Let me know once it is loaded and understood.`;
+
+    const messages = [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userMessage }
+    ];
+
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${OPENAI_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "gpt-4",
+          messages: messages,
+          temperature: 0.3
+        })
+      });
+
+      const data = await response.json();
+      const answer = data.choices?.[0]?.message?.content?.trim() || "No response.";
+      document.getElementById("galleryResponse").innerText = answer;
+    } catch (err) {
+      console.error(err);
+      document.getElementById("galleryResponse").innerText = "Error retrieving response.";
+    }
+  }
+
+  function startVoiceInput() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'auto';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+    recognition.onresult = function(event) {
+      const transcript = event.results[0][0].transcript;
+      document.getElementById("galleryUserInput").value = transcript;
+      askGalleryBot(transcript);
+    };
+
+    recognition.onerror = function(event) {
+      alert("Voice input failed: " + event.error);
+    };
+  }
+</script>
